@@ -82,5 +82,7 @@ pytest tests
 ```
 
 ## Credits
-
+- Syed Umer S: dataset collection, literature survey, repository setup and model release
+- Manikandan S: model training, Grad-CAM, backend and website
+  
 Built by [Syed Umer S](https://github.com/syedumer005) and [Manikandan S](https://github.com/Manikandan0-0). The original repository is [Manikandan0-0/Lung-Cancer-AI](https://github.com/Manikandan0-0/Lung-Cancer-AI).
