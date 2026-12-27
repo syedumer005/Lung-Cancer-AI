@@ -244,7 +244,8 @@ model, backbone, top_layers = load_model_and_backbone(str(model_path))
 def preprocess_ct_image(pil_img: Image.Image) -> tuple[np.ndarray, Image.Image]:
     """Converts image to RGB, resizes to 224x224, and applies ResNet50 preprocessing."""
     rgb_img = pil_img.convert("RGB")
-    resized_pil = rgb_img.resize((224, 224))
+    # Nearest-neighbour matches the resizing behind the model's reported test accuracy
+    resized_pil = rgb_img.resize((224, 224), Image.Resampling.NEAREST)
     img_array = np.array(resized_pil, dtype=np.float32)
     img_array = resnet50_preprocess_input(img_array)
     tensor = np.expand_dims(img_array, axis=0)

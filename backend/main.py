@@ -120,7 +120,8 @@ def preprocess_image(image_bytes: bytes) -> tuple[np.ndarray, Image.Image]:
         raise HTTPException(status_code=400, detail=f"Invalid image format: {e}")
 
     # Resize to model input shape
-    resized_pil = pil_img.resize((224, 224))
+    # Nearest-neighbour matches the resizing behind the model's reported test accuracy
+    resized_pil = pil_img.resize((224, 224), Image.Resampling.NEAREST)
     img_array = np.array(resized_pil, dtype=np.float32)
 
     # Use ResNet50 preprocessing (caffe style: zero-centering w.r.t ImageNet dataset without scaling)
