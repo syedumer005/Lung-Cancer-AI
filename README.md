@@ -30,7 +30,7 @@ The app opens at http://localhost:8501. Pick one of the sample scans or upload y
 
 ### The model file
 
-The trained model (`lung_cancer_resnet50.keras`, about 314 MB) is too large for a normal GitHub commit, so it is attached to the [v1.0 release](https://github.com/syedumer005/Lung-Cancer-AI/releases). The app downloads it on first run and saves it in `backend/models/`. You can also put the file there yourself, or set a `MODEL_URL` environment variable to download it from somewhere else.
+The trained model (`ct_resnet_best_model.keras`, about 314 MB) is too large for a normal GitHub commit, so it is attached to the [v1.0 release](https://github.com/syedumer005/Lung-Cancer-AI/releases). The app downloads it on first run and saves it as `backend/models/lung_cancer_resnet50.keras`. You can also put the file there yourself, or set a `MODEL_URL` environment variable to download it from somewhere else.
 
 ## Project structure
 

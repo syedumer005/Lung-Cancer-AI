@@ -112,7 +112,7 @@ for p in mapping_candidates:
 # Trained weights are attached to this repository's v1.0 GitHub Release.
 # Override with a MODEL_URL Streamlit secret or environment variable.
 DEFAULT_MODEL_URL = (
-    "https://github.com/syedumer005/Lung-Cancer-AI/releases/download/v1.0/lung_cancer_resnet50.keras"
+    "https://github.com/syedumer005/Lung-Cancer-AI/releases/download/v1.0/ct_resnet_best_model.keras"
 )
 
 # ---------------------------------------------------------
