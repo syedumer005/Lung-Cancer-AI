@@ -18,6 +18,10 @@ __pycache__/
 .mpl_cache/
 */.mpl_cache/
 
+# Virtual environments
+venv/
+.venv/
+
 # Environment files
 .env
 .env.local

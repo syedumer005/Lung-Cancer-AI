@@ -1,61 +1,29 @@
-"""
-Tests for the health and root endpoints.
-"""
+"""Tests for the root and health endpoints."""
 
-from unittest.mock import MagicMock, patch
-
-import pytest
-from fastapi.testclient import TestClient
+import main
 
 
-@pytest.fixture(scope="module")
-def client():
-    """Provide a TestClient with model loading mocked out."""
-    with patch("model.load_model_artifacts") as mock_load, \
-         patch("model.loaded_model") as mock_model, \
-         patch("model.class_names", ["adenocarcinoma", "large.cell.carcinoma", "normal", "squamous.cell.carcinoma"]):
-        mock_load.return_value = None
-        mock_model.__class__ = MagicMock  # not None
-        from main import app
-        yield TestClient(app)
-
-
-def test_root_returns_200(client):
+def test_root(client):
     response = client.get("/")
     assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "online"
+    assert set(data["endpoints"]) == {"health", "predict", "explain"}
 
 
-def test_root_contains_app_name(client):
-    data = client.get("/").json()
-    assert "app_name" in data
-    assert len(data["app_name"]) > 0
-
-
-def test_root_contains_disclaimer(client):
-    data = client.get("/").json()
-    assert "disclaimer" in data
-    assert "experimental" in data["disclaimer"].lower()
-
-
-def test_root_status_running(client):
-    data = client.get("/").json()
-    assert data["status"] == "running"
-
-
-def test_health_returns_200(client):
-    response = client.get("/health")
-    assert response.status_code == 200
-
-
-def test_health_schema(client):
+def test_health_with_model(client):
     data = client.get("/health").json()
-    assert "status" in data
-    assert "model_loaded" in data
-    assert "num_classes" in data
-    assert "model_path" in data
+    assert data["status"] == "healthy"
+    assert data["model_loaded"] is True
+    assert data["supported_classes"] == list(main.CLASS_DISPLAY.values())
+
+
+def test_health_without_model(client, monkeypatch):
+    monkeypatch.setattr(main, "model", None)
+    data = client.get("/health").json()
+    assert data["status"] == "model_loading"
+    assert data["model_loaded"] is False
 
 
 def test_docs_accessible(client):
-    """Swagger UI should be reachable."""
-    response = client.get("/docs")
-    assert response.status_code == 200
+    assert client.get("/docs").status_code == 200

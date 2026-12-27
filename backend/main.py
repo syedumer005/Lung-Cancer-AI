@@ -69,8 +69,6 @@ if CLASS_MAPPING_FILE.exists():
 MODEL_PATHS = [
     Path(__file__).parent / "models" / "lung_cancer_resnet50.keras",
     Path(__file__).parent / "models" / "ct_resnet_best_model.keras",
-    Path("C:/Users/suven/lung_cancer_resnet50.keras"),
-    Path("C:/Users/suven/ct_resnet_best_model.keras"),
 ]
 
 model = None

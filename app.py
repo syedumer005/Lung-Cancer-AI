@@ -109,6 +109,12 @@ for p in mapping_candidates:
         except Exception:
             pass
 
+# Trained weights are attached to this repository's v1.0 GitHub Release.
+# Override with a MODEL_URL Streamlit secret or environment variable.
+DEFAULT_MODEL_URL = (
+    "https://github.com/syedumer005/Lung-Cancer-AI/releases/download/v1.0/lung_cancer_resnet50.keras"
+)
+
 # ---------------------------------------------------------
 # Helper: Download Model File with Progress
 # ---------------------------------------------------------
@@ -142,8 +148,6 @@ def get_resolved_model_path() -> Path | None:
         BASE_DIR / "backend" / "models" / "lung_cancer_resnet50.keras",
         BASE_DIR / "backend" / "models" / "ct_resnet_best_model.keras",
         BASE_DIR / "lung_cancer_resnet50.keras",
-        Path("C:/Users/suven/lung_cancer_resnet50.keras"),
-        Path("C:/Users/suven/ct_resnet_best_model.keras"),
     ]
     for c in candidates:
         if c.exists() and c.stat().st_size > 10 * 1024 * 1024:
@@ -157,7 +161,7 @@ def get_resolved_model_path() -> Path | None:
     except Exception:
         pass
     if not cloud_url:
-        cloud_url = os.environ.get("MODEL_URL", None)
+        cloud_url = os.environ.get("MODEL_URL") or DEFAULT_MODEL_URL
 
     if cloud_url:
         target = BASE_DIR / "backend" / "models" / "lung_cancer_resnet50.keras"
@@ -166,7 +170,7 @@ def get_resolved_model_path() -> Path | None:
             if target.exists() and target.stat().st_size > 10 * 1024 * 1024:
                 return target
         except Exception as e:
-            st.error(f"Failed to auto-download model from MODEL_URL: {e}")
+            st.warning(f"Could not download the model automatically: {e}")
 
     return None
 
@@ -296,7 +300,7 @@ with st.sidebar:
     st.image(
         "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=400&q=80",
         caption="PulmoVision AI Diagnostic Engine",
-        use_container_width=True,
+        width="stretch",
     )
     st.markdown("### ⚙️ Engine Specifications")
     st.markdown(
@@ -346,26 +350,15 @@ uploaded_file = st.file_uploader(
     help="Upload an axial chest CT slice for malignancy classification and Grad-CAM attention localization.",
 )
 
-# Sample CT Scans Quick Loader (Repo samples first, fallback to local test dataset)
+# Sample CT Scans Quick Loader
 sample_options = {}
 
-# 1. Bundled demo samples in repository
+# Bundled demo samples in repository
 repo_sample_dir = BASE_DIR / "sample_images"
 if repo_sample_dir.exists():
     for f in sorted(repo_sample_dir.glob("*.png")):
         name_clean = f.stem.replace("_", " ").title()
         sample_options[f"Demo: {name_clean}"] = f
-
-# 2. Local test dataset if available on workstation
-local_test_dir = Path("C:/Users/suven/data/test")
-if local_test_dir.exists():
-    for class_folder in sorted(local_test_dir.iterdir()):
-        if class_folder.is_dir():
-            files = list(class_folder.glob("*.png")) + list(class_folder.glob("*.jpg"))
-            if files:
-                label = f"Local Dataset: {class_folder.name.replace('.', ' ').title()} ({files[0].name})"
-                if label not in sample_options:
-                    sample_options[label] = files[0]
 
 selected_sample = None
 if sample_options:
@@ -460,11 +453,11 @@ if active_img is not None:
 
     vcol1, vcol2, vcol3 = st.columns(3)
     with vcol1:
-        st.image(original_pil, caption=f"Original CT Slice ({active_filename})", use_container_width=True)
+        st.image(original_pil, caption=f"Original CT Slice ({active_filename})", width="stretch")
     with vcol2:
-        st.image(heatmap_img, caption="Grad-CAM Activation Heatmap", use_container_width=True)
+        st.image(heatmap_img, caption="Grad-CAM Activation Heatmap", width="stretch")
     with vcol3:
-        st.image(overlay_img, caption="Grad-CAM Diagnostic Overlay", use_container_width=True)
+        st.image(overlay_img, caption="Grad-CAM Diagnostic Overlay", width="stretch")
 
     # 4. Detailed Diagnostic Explanation
     with st.expander("📖 Radiologic & Deep Learning Report"):
